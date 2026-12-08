@@ -29,13 +29,15 @@ export interface AppDependencies {
   saltRounds?: number;
   /** Max auth attempts per IP per 15 minutes. */
   authRateLimit?: number;
+  /** Express "trust proxy" setting. Defaults to false so X-Forwarded-For cannot be spoofed. */
+  trustProxy?: boolean | number | string;
 }
 
 /** Builds the Express app. Dependencies are injected so tests can swap in fakes. */
 export function createApp(deps: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', deps.trustProxy ?? false);
 
   app.use(
     pinoHttp({

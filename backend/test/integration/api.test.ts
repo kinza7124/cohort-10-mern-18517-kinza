@@ -81,6 +81,18 @@ describe('HTTP API (controllers + routes + middleware)', () => {
       await request(app).get('/api/auth/me').set('Cookie', 'notes_token=abc.def.ghi').expect(401);
     });
 
+    it('ignores a forged X-Forwarded-For header when rate limiting', async () => {
+      const limited = buildApp(2);
+      const attempt = (ip: string): request.Test =>
+        request(limited)
+          .post('/api/auth/login')
+          .set('X-Forwarded-For', ip)
+          .send({ email: 'a@example.com', password: 'x' });
+      await attempt('203.0.113.1').expect(401);
+      await attempt('203.0.113.2').expect(401);
+      await attempt('203.0.113.3').expect(429);
+    });
+
     it('rate-limits repeated login attempts', async () => {
       const limited = buildApp(2);
       const attempt = (): request.Test =>

@@ -19,6 +19,7 @@ async function start(): Promise<void> {
     jwtExpiresIn: env.JWT_EXPIRES_IN,
     corsOrigins: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
     secureCookies: isProduction,
+    trustProxy: env.TRUST_PROXY,
   });
 
   const server = app.listen(env.PORT, () => {
