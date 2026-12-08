@@ -1,10 +1,57 @@
-# Notes App (MERN: Node.js + React + MySQL)
+<p align="center">
+  <img src="docs/branding/logo-mark.svg" alt="Quillnote logo" width="88" height="88" />
+</p>
 
-A full-stack notes app. Users sign up, log in and keep private notes with rich text formatting.
+<h1 align="center">Quillnote</h1>
+
+<p align="center">
+  A calm, private place to write and organise your notes.<br />
+  Full-stack MERN-style app: <strong>React + Node.js/Express + MySQL</strong>, written in TypeScript.
+</p>
+
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" />
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-Express%205-3c873a?logo=node.js&logoColor=white" />
+  <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-00758f?logo=mysql&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-Mocha%20%7C%20Jest-0f766e" />
+</p>
+
+![Quillnote dashboard](docs/screenshots/dashboard.png)
+
+## Screenshots
+
+| Log in | Sign up |
+|---|---|
+| ![Login screen](docs/screenshots/login.png) | ![Sign-up screen](docs/screenshots/signup.png) |
+
+| Note editor | Search |
+|---|---|
+| ![Rich text note editor](docs/screenshots/editor.png) | ![Searching notes](docs/screenshots/search.png) |
+
+| Delete confirmation | Profile |
+|---|---|
+| ![Delete confirmation dialog](docs/screenshots/delete-dialog.png) | ![Profile page](docs/screenshots/profile.png) |
+
+**Dark mode** follows the operating system setting:
+
+| Dashboard (dark) | Editor (dark) |
+|---|---|
+| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Editor in dark mode](docs/screenshots/editor-dark.png) |
+
+**Mobile:**
+
+<p>
+  <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard on a phone" width="260" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-editor.png" alt="Note editor on a phone" width="260" />
+</p>
+
+## Tech stack
 
 | Layer    | Tech |
 |----------|------|
-| Frontend | React 19, TypeScript, Vite, React Router, TipTap (rich text), DOMPurify |
+| Frontend | React 19, TypeScript, Vite, React Router, TipTap (rich text), DOMPurify, Lucide icons |
 | Backend  | Node.js, Express 5, TypeScript, MySQL 8 (`mysql2`), JWT in an httpOnly cookie, Zod validation |
 | Logging  | Pino + pino-http (requests, responses, errors, user activity; secrets redacted) |
 | Testing  | Mocha + Chai + Sinon + Supertest (backend), Jest + React Testing Library (frontend) |
@@ -16,7 +63,8 @@ A full-stack notes app. Users sign up, log in and keep private notes with rich t
 - **Notes:** create, read, update and delete notes. Every query is scoped to the logged-in user, so you can't open someone else's note by guessing its id.
 - **Rich text editor:** bold, italic, underline, strikethrough, headings, lists, quotes, code blocks, links, undo and redo. Note HTML is sanitized on the server (sanitize-html allow-list) and again before display (DOMPurify).
 - **Search:** server-side search over note titles and content, with a debounced input. LIKE wildcards are escaped.
-- **Dashboard, editor and profile screens:** loading, empty and error states, inline delete confirmation, and accessible forms.
+- **Polished UI:** sidebar layout, skeleton loading, toasts, a delete confirmation dialog, sorting, the `/` search shortcut, Ctrl+S to save, a prompt before discarding unsaved edits, dark mode, and a responsive layout down to phone size.
+- **Accessible:** visible focus rings, labelled icon buttons, keyboard-friendly dialogs, a skip link and reduced-motion support.
 - **Global error handling:** one Express error middleware turns every error into a consistent JSON shape, `{ "error": { "code", "message", "details?" } }`, and logs it with Pino. Unexpected errors never leak internal details to the client.
 
 ## Project structure
@@ -38,10 +86,14 @@ backend/
 frontend/
   src/
     api/           fetch client and API calls
-    context/       AuthContext (session state)
-    components/    route guards, layout, NoteCard, RichTextEditor, form fields
+    context/       AuthContext (session state), ToastContext (notifications)
+    components/    route guards, layout, logo, NoteCard, RichTextEditor, dialog, form fields
+    hooks/         useDocumentTitle
     pages/         Login, Signup, Dashboard, NoteEditor, Profile
     __tests__/     Jest + React Testing Library tests
+docs/
+  branding/        logo
+  screenshots/     README screenshots
 ```
 
 ## Getting started
