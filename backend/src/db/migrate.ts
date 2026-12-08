@@ -17,7 +17,7 @@ async function migrate(): Promise<void> {
 
   try {
     await connection.query(
-      `CREATE DATABASE IF NOT EXISTS \`${env.DB_NAME.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+      `CREATE DATABASE IF NOT EXISTS ${mysql.escapeId(env.DB_NAME)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
     );
     await connection.changeUser({ database: env.DB_NAME });
     const schema = await readFile(path.join(__dirname, 'schema.sql'), 'utf8');
