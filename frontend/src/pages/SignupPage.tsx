@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, errorMessage } from '../api/client';
+import { AuthLayout } from '../components/AuthLayout';
 import { FormField } from '../components/FormField';
 import { useAuth } from '../context/AuthContext';
 import { hasErrors, validateSignup, type FormErrors } from '../utils/validation';
@@ -45,21 +46,36 @@ export function SignupPage(): React.JSX.Element {
   };
 
   return (
-    <div className="auth-page">
-      <form className="auth-card" onSubmit={(event) => void handleSubmit(event)} noValidate>
-        <h1>Create your account</h1>
-        <p className="muted">Your notes are private to you.</p>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Start writing in less than a minute."
+      footer={
+        <>
+          Already have an account? <Link to="/login">Log in</Link>
+        </>
+      }
+    >
+      <form onSubmit={(event) => void handleSubmit(event)} noValidate>
         {formError && (
           <div className="alert alert-error" role="alert">
             {formError}
           </div>
         )}
-        <FormField id="name" label="Name" autoComplete="name" value={values.name} onChange={update('name')} error={errors.name} />
+        <FormField
+          id="name"
+          label="Name"
+          autoComplete="name"
+          placeholder="Your full name"
+          value={values.name}
+          onChange={update('name')}
+          error={errors.name}
+        />
         <FormField
           id="email"
           label="Email"
           type="email"
           autoComplete="email"
+          placeholder="you@example.com"
           value={values.email}
           onChange={update('email')}
           error={errors.email}
@@ -72,6 +88,7 @@ export function SignupPage(): React.JSX.Element {
           value={values.password}
           onChange={update('password')}
           error={errors.password}
+          hint="At least 8 characters, with a letter and a number."
         />
         <FormField
           id="confirmPassword"
@@ -82,14 +99,10 @@ export function SignupPage(): React.JSX.Element {
           onChange={update('confirmPassword')}
           error={errors.confirmPassword}
         />
-        <p className="hint">At least 8 characters, with a letter and a number.</p>
-        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-          {submitting ? 'Creating account…' : 'Sign up'}
+        <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={submitting}>
+          {submitting ? 'Creating account…' : 'Create account'}
         </button>
-        <p className="auth-switch">
-          Already have an account? <Link to="/login">Log in</Link>
-        </p>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

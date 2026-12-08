@@ -1,56 +1,48 @@
-import { useState } from 'react';
+import { Clock, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Note } from '../types';
-import { formatDate, htmlToText } from '../utils/html';
+import { formatDate, formatRelative, htmlToText } from '../utils/html';
 
 export interface NoteCardProps {
   note: Note;
-  onDelete: (id: number) => Promise<void>;
+  onRequestDelete: (note: Note) => void;
 }
 
-export function NoteCard({ note, onDelete }: NoteCardProps): React.JSX.Element {
-  const [confirming, setConfirming] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const preview = htmlToText(note.content);
-
-  const handleDelete = async (): Promise<void> => {
-    setDeleting(true);
-    try {
-      await onDelete(note.id);
-    } finally {
-      setDeleting(false);
-      setConfirming(false);
-    }
-  };
+export function NoteCard({ note, onRequestDelete }: NoteCardProps): React.JSX.Element {
+  const preview = htmlToText(note.content, 220);
 
   return (
     <article className="note-card">
-      <Link to={`/notes/${note.id}`} className="note-card-body">
+      <Link to={`/notes/${note.id}`} className="note-card-link">
         <h2>{note.title}</h2>
-        <p className={preview ? 'note-preview' : 'note-preview empty'}>{preview || 'No content yet'}</p>
+        <p className={preview ? 'note-preview' : 'note-preview is-empty'}>{preview || 'No content yet'}</p>
       </Link>
       <footer>
-        <time dateTime={note.updatedAt}>Edited {formatDate(note.updatedAt)}</time>
-        {confirming ? (
-          <span className="confirm-delete">
-            <button type="button" className="btn btn-danger btn-sm" onClick={() => void handleDelete()} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Confirm delete'}
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(false)} disabled={deleting}>
-              Keep
-            </button>
-          </span>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setConfirming(true)}
-            aria-label={`Delete note ${note.title}`}
-          >
-            Delete
-          </button>
-        )}
+        <time dateTime={note.updatedAt} title={`Edited ${formatDate(note.updatedAt)}`}>
+          <Clock size={14} aria-hidden="true" />
+          {formatRelative(note.updatedAt)}
+        </time>
+        <button
+          type="button"
+          className="icon-btn icon-btn-danger"
+          onClick={() => onRequestDelete(note)}
+          aria-label={`Delete note ${note.title}`}
+          title="Delete"
+        >
+          <Trash2 size={16} aria-hidden="true" />
+        </button>
       </footer>
     </article>
+  );
+}
+
+export function NoteCardSkeleton(): React.JSX.Element {
+  return (
+    <div className="note-card note-card-skeleton" aria-hidden="true">
+      <span className="skeleton skeleton-title" />
+      <span className="skeleton skeleton-line" />
+      <span className="skeleton skeleton-line" />
+      <span className="skeleton skeleton-line short" />
+    </div>
   );
 }

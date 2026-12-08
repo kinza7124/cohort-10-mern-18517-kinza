@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../api/client';
+import { AuthLayout } from '../components/AuthLayout';
 import { FormField } from '../components/FormField';
 import { useAuth } from '../context/AuthContext';
 import { hasErrors, validateLogin, type FormErrors } from '../utils/validation';
@@ -38,10 +39,16 @@ export function LoginPage(): React.JSX.Element {
   };
 
   return (
-    <div className="auth-page">
-      <form className="auth-card" onSubmit={(event) => void handleSubmit(event)} noValidate>
-        <h1>Welcome back</h1>
-        <p className="muted">Log in to see your notes.</p>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to pick up where you left off."
+      footer={
+        <>
+          New here? <Link to="/signup">Create an account</Link>
+        </>
+      }
+    >
+      <form onSubmit={(event) => void handleSubmit(event)} noValidate>
         {formError && (
           <div className="alert alert-error" role="alert">
             {formError}
@@ -52,6 +59,7 @@ export function LoginPage(): React.JSX.Element {
           label="Email"
           type="email"
           autoComplete="email"
+          placeholder="you@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={errors.email}
@@ -65,13 +73,10 @@ export function LoginPage(): React.JSX.Element {
           onChange={(event) => setPassword(event.target.value)}
           error={errors.password}
         />
-        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+        <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </button>
-        <p className="auth-switch">
-          New here? <Link to="/signup">Create an account</Link>
-        </p>
       </form>
-    </div>
+    </AuthLayout>
   );
 }
