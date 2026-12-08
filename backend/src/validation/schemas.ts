@@ -1,19 +1,26 @@
 import { z } from 'zod';
 
+// bcrypt only uses the first 72 bytes of a password, and non-ASCII characters take several bytes.
+const BCRYPT_MAX_BYTES = 72;
+const fitsBcrypt = (value: string): boolean => Buffer.byteLength(value, 'utf8') <= BCRYPT_MAX_BYTES;
+const PASSWORD_TOO_LONG = 'Password is too long (maximum 72 bytes)';
+
+const email = z.string().trim().pipe(z.email('Enter a valid email address').max(255, 'Email must be at most 255 characters'));
+
 export const signupSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100, 'Name must be at most 100 characters'),
-  email: z.email('Enter a valid email address').trim().max(255),
+  email,
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password must be at most 72 characters')
+    .refine(fitsBcrypt, PASSWORD_TOO_LONG)
     .regex(/[A-Za-z]/, 'Password must contain a letter')
     .regex(/\d/, 'Password must contain a number'),
 });
 
 export const loginSchema = z.object({
-  email: z.email('Enter a valid email address').trim(),
-  password: z.string().min(1, 'Password is required'),
+  email,
+  password: z.string().min(1, 'Password is required').refine(fitsBcrypt, PASSWORD_TOO_LONG),
 });
 
 export const noteInputSchema = z.object({
