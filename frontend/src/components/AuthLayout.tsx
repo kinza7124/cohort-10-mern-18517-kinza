@@ -1,5 +1,7 @@
 import { Lock, Search, Type } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { APP_NAME } from '../brand';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Logo } from './Logo';
 
 export interface AuthLayoutProps {
@@ -16,12 +18,12 @@ const HIGHLIGHTS = [
 ];
 
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps): React.JSX.Element {
+  useDocumentTitle(title);
   return (
     <div className="auth-page">
       <aside className="auth-aside" aria-hidden="true">
         <div className="auth-brand">
-          <Logo size={32} />
-          <span>Notes</span>
+          <Logo size={36} />
         </div>
         <div className="auth-pitch">
           <h2>Capture ideas the moment they happen.</h2>
@@ -40,13 +42,12 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
             ))}
           </ul>
         </div>
-        <p className="auth-aside-footer">© {new Date().getFullYear()} Notes</p>
+        <p className="auth-aside-footer">© {new Date().getFullYear()} {APP_NAME}</p>
       </aside>
       <main className="auth-main">
         <div className="auth-card">
           <div className="auth-brand auth-brand-mobile">
-            <Logo size={28} />
-            <span>Notes</span>
+            <Logo size={32} />
           </div>
           <h1>{title}</h1>
           <p className="auth-subtitle">{subtitle}</p>

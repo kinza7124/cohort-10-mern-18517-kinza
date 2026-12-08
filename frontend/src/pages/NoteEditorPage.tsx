@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RichTextEditor } from '../components/RichTextEditor';
 import { Spinner } from '../components/Spinner';
 import { useToast } from '../context/ToastContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { formatRelative, wordCount } from '../utils/html';
 import { validateNoteTitle } from '../utils/validation';
 
@@ -31,6 +32,7 @@ export function NoteEditorPage(): React.JSX.Element {
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   const dirty = title !== saved.title || content !== saved.content;
+  useDocumentTitle(isNew ? 'New note' : saved.title || 'Edit note');
 
   useEffect(() => {
     if (noteId === null || invalidId) return;

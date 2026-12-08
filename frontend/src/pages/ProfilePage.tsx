@@ -1,6 +1,7 @@
 import { CalendarDays, FileText, LogOut, Mail, PenLine } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { listNotes } from '../api/notes';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatRelative } from '../utils/html';
@@ -12,6 +13,7 @@ interface NoteStats {
 }
 
 export function ProfilePage(): React.JSX.Element {
+  useDocumentTitle('Profile');
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);

@@ -1,6 +1,7 @@
 import { FilePlus2, Plus, Search, SearchX, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { errorMessage } from '../api/client';
 import { deleteNote, listNotes } from '../api/notes';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -27,6 +28,7 @@ function greeting(date: Date = new Date()): string {
 }
 
 export function DashboardPage(): React.JSX.Element {
+  useDocumentTitle('All notes');
   const { user } = useAuth();
   const { showToast } = useToast();
   const [notes, setNotes] = useState<Note[]>([]);

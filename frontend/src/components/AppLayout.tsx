@@ -27,7 +27,6 @@ export function AppLayout(): React.JSX.Element {
       <aside className="sidebar">
         <Link to="/" className="brand">
           <Logo />
-          <span>Notes</span>
         </Link>
         <Link to="/notes/new" className="btn btn-primary btn-block">
           <Plus size={18} aria-hidden="true" />
@@ -66,8 +65,7 @@ export function AppLayout(): React.JSX.Element {
 
       <header className="topbar">
         <Link to="/" className="brand">
-          <Logo size={26} />
-          <span>Notes</span>
+          <Logo size={28} />
         </Link>
         <div className="topbar-actions">
           <Link to="/notes/new" className="icon-btn icon-btn-primary" aria-label="New note">

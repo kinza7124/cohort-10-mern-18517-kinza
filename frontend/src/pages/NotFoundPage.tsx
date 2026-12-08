@@ -1,7 +1,9 @@
 import { ArrowLeft, FileQuestion } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export function NotFoundPage(): React.JSX.Element {
+  useDocumentTitle('Page not found');
   return (
     <div className="empty-state">
       <span className="empty-icon" aria-hidden="true">

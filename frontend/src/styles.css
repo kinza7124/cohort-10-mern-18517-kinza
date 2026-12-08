@@ -493,11 +493,6 @@ kbd {
   letter-spacing: -0.01em;
 }
 
-.auth-aside .logo-mark {
-  color: #5eead4;
-  --on-primary: #0b3b37;
-}
-
 .auth-pitch h2 {
   max-width: 22ch;
   font-size: clamp(1.75rem, 2.6vw, 2.35rem);
@@ -582,10 +577,6 @@ kbd {
   color: var(--text);
 }
 
-.auth-brand-mobile .logo-mark {
-  color: var(--primary);
-}
-
 .auth-card .btn-block {
   margin-top: 0.5rem;
 }
@@ -614,6 +605,26 @@ kbd {
   min-height: 100dvh;
 }
 
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-mark {
+  flex-shrink: 0;
+  border-radius: 26%;
+}
+
+.logo-wordmark {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.auth-aside .logo-wordmark {
+  color: #fff;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -623,10 +634,6 @@ kbd {
   font-weight: 700;
   letter-spacing: -0.01em;
   text-decoration: none;
-}
-
-.brand .logo-mark {
-  color: var(--primary);
 }
 
 .sidebar {
@@ -1204,12 +1211,16 @@ kbd {
   outline: none;
 }
 
+.editor-content > * {
+  margin-bottom: 0;
+}
+
 .editor-content > * + * {
   margin-top: 0.85em;
 }
 
-.editor-content p {
-  margin: 0;
+.editor-content > :first-child {
+  margin-top: 0;
 }
 
 .editor-content h2 {
@@ -1605,6 +1616,24 @@ kbd {
 
   .sort-field select {
     width: 100%;
+  }
+
+  .search-field kbd {
+    display: none;
+  }
+
+  .editor-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .editor-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar-group {
+    flex-shrink: 0;
   }
 
   .note-grid {
