@@ -1,8 +1,23 @@
 import 'dotenv/config';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import { z } from 'zod';
 
-// Formats accepted by jsonwebtoken's `expiresIn`: seconds ("3600") or a number with a unit ("15m", "12h", "1d", "7 days").
-const DURATION_PATTERN = /^\d+(\.\d+)?(\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hrs?|hours?|d|days?|w|weeks?|y|yrs?|years?))?$/i;
+/**
+ * True when jsonwebtoken itself accepts `value` as `expiresIn` and it yields at least one second.
+ * A unit is required: jsonwebtoken reads a unitless string such as "3600" as milliseconds, which
+ * is almost never what was meant. Checking with jsonwebtoken (and its `ms` parser) means startup
+ * validation can never disagree with token signing, e.g. on tabs or values over 100 characters.
+ */
+export function isValidJwtDuration(value: string): boolean {
+  if (!/^\d+(\.\d+)? *[a-z]+$/i.test(value)) return false;
+  try {
+    const token = jwt.sign({}, 'duration-check', { expiresIn: value as SignOptions['expiresIn'] });
+    const { exp, iat } = jwt.decode(token) as { exp?: number; iat?: number };
+    return typeof exp === 'number' && typeof iat === 'number' && exp > iat;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Express "trust proxy" setting. "false" (default) uses the socket address, so clients
@@ -41,7 +56,7 @@ export const envSchema = z.object({
   JWT_EXPIRES_IN: z
     .string()
     .trim()
-    .regex(DURATION_PATTERN, 'JWT_EXPIRES_IN must be a duration such as "15m", "12h" or "1d"')
+    .refine(isValidJwtDuration, 'JWT_EXPIRES_IN must be a duration with a unit, such as "15m", "12h" or "1d"')
     .default('1d'),
   TRUST_PROXY: trustProxySchema,
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

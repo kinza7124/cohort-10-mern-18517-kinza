@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { parseEnv } from '../../src/config/env';
+import { isValidJwtDuration, parseEnv } from '../../src/config/env';
 
 const base = {
   DB_USER: 'root',
@@ -13,7 +13,7 @@ describe('parseEnv', () => {
   });
 
   it('accepts common JWT durations', () => {
-    for (const value of ['3600', '15m', '12h', '1d', '7 days']) {
+    for (const value of ['15m', '12h', '1d', '7 days', '2 hours', '1.5h']) {
       expect(parseEnv({ ...base, JWT_EXPIRES_IN: value }).JWT_EXPIRES_IN).to.equal(value);
     }
   });
@@ -21,6 +21,20 @@ describe('parseEnv', () => {
   it('rejects an empty or malformed JWT_EXPIRES_IN at startup', () => {
     expect(() => parseEnv({ ...base, JWT_EXPIRES_IN: '' })).to.throw(/JWT_EXPIRES_IN/);
     expect(() => parseEnv({ ...base, JWT_EXPIRES_IN: 'tomorrow' })).to.throw(/JWT_EXPIRES_IN/);
+  });
+
+  it('rejects durations that jsonwebtoken would reject or misread', () => {
+    const rejected = [
+      '1\tday', // tab between number and unit: the ms parser only allows spaces
+      `${'1'.repeat(99)} d`, // over 100 characters: the ms parser refuses it
+      '3600', // unitless strings are milliseconds in jsonwebtoken, i.e. 3.6 seconds
+      '500ms', // under one second, so every token would expire immediately
+      '1 fortnight', // unknown unit
+    ];
+    for (const value of rejected) {
+      expect(isValidJwtDuration(value), value).to.equal(false);
+      expect(() => parseEnv({ ...base, JWT_EXPIRES_IN: value })).to.throw(/JWT_EXPIRES_IN/);
+    }
   });
 
   it('rejects database names that would need quoting', () => {
