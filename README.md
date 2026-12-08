@@ -98,17 +98,19 @@ docs/
 
 ## Getting started
 
-Prerequisites: Node.js 20 or later, and MySQL 8. Either use a local MySQL install or run `docker compose up -d mysql`, which exposes MySQL on port **3307**.
+Prerequisites: Node.js 20.19+, 22.13+ or 24+, and MySQL 8. The quickest way to get MySQL is `docker compose up -d mysql`, which runs it on port **3307**.
 
 ### 1. Backend
 
 ```bash
 cd backend
 npm install
-cp .env.example .env        # then set DB_PASSWORD and JWT_SECRET (and DB_PORT=3307 if you use Docker)
+cp .env.example .env        # then set JWT_SECRET (DB settings already match docker compose)
 npm run db:migrate          # creates the notes_app database and tables
 npm run dev                 # http://localhost:5000
 ```
+
+Using a MySQL you installed yourself? In `.env`, set `DB_PORT=3306`, your own `DB_USER` and `DB_PASSWORD`, and `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=false`. If the API runs behind a reverse proxy, set `TRUST_PROXY` (for example `1`) so rate limiting sees the real client IP.
 
 ### 2. Frontend
 
