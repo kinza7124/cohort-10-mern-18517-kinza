@@ -15,6 +15,12 @@ describe('html utils', () => {
     );
   });
 
+  it('htmlToText can join blocks with a custom separator', () => {
+    expect(htmlToText('<h2>Goals</h2><ul><li><p>Ship it</p></li><li>Test it</li></ul>', 100, ' · ')).toBe(
+      'Goals · Ship it · Test it',
+    );
+  });
+
   it('htmlToText truncates long text with an ellipsis', () => {
     const text = htmlToText(`<p>${'word '.repeat(100)}</p>`, 20);
     expect(text.length).toBeLessThanOrEqual(20);

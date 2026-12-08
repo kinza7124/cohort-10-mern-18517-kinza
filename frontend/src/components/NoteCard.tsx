@@ -9,7 +9,7 @@ export interface NoteCardProps {
 }
 
 export function NoteCard({ note, onRequestDelete }: NoteCardProps): React.JSX.Element {
-  const preview = htmlToText(note.content, 220);
+  const preview = htmlToText(note.content, 220, ' · ');
 
   return (
     <article className="note-card">
