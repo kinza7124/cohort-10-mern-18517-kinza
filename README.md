@@ -98,7 +98,7 @@ docs/
 
 ## Getting started
 
-Prerequisites: Node.js 20.19+, 22.13+ or 24+, and MySQL 8. The quickest way to get MySQL is `docker compose up -d mysql`, which runs it on port **3307**.
+Prerequisites: Node.js 22.13+ or 24+, and MySQL 8. The quickest way to get MySQL is `docker compose up -d mysql`, which runs it on port **3307**.
 
 ### 1. Backend
 
