@@ -1,0 +1,30 @@
+# Optional local services. Start with: docker compose up -d
+# MySQL is exposed on 3307 so it does not clash with a MySQL already installed on 3306.
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-notes_root_pw}
+      MYSQL_DATABASE: notes_app
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  sonarqube:
+    image: sonarqube:community
+    profiles: ["sonar"]
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+
+volumes:
+  mysql-data:
+  sonarqube-data:
