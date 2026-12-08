@@ -62,19 +62,45 @@ describe('DashboardPage', () => {
     });
 
     await waitFor(() => expect(mockedNotes.listNotes).toHaveBeenLastCalledWith('milk', expect.any(AbortSignal)));
-    expect(await screen.findByText('No notes match “milk”.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'No notes match “milk”' })).toBeInTheDocument();
   });
 
-  it('deletes a note after confirmation', async () => {
+  it('deletes a note after confirming in the dialog', async () => {
     mockedNotes.listNotes.mockResolvedValue([makeNote()]);
     mockedNotes.deleteNote.mockResolvedValue(undefined);
     renderDashboard();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete note Groceries' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete this note?' });
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete note' }));
 
     expect(mockedNotes.deleteNote).toHaveBeenCalledWith(1);
     expect(await screen.findByText('You have no notes yet.')).toBeInTheDocument();
+    expect(screen.getByText('Note deleted')).toBeInTheDocument();
+  });
+
+  it('keeps the note when the delete dialog is dismissed with Escape', async () => {
+    mockedNotes.listNotes.mockResolvedValue([makeNote()]);
+    renderDashboard();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete note Groceries' }));
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(mockedNotes.deleteNote).not.toHaveBeenCalled();
+    expect(screen.getByText('Groceries')).toBeInTheDocument();
+  });
+
+  it('sorts notes by title', async () => {
+    mockedNotes.listNotes.mockResolvedValue([makeNote({ id: 1, title: 'Zebra' }), makeNote({ id: 2, title: 'apple' })]);
+    renderDashboard();
+    await screen.findByText('Zebra');
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sort notes' }), 'title');
+
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(titles).toEqual(['apple', 'Zebra']);
   });
 
   it('shows an error with a retry button when loading fails', async () => {

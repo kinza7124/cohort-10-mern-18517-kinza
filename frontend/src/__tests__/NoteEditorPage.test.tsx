@@ -27,6 +27,7 @@ describe('NoteEditorPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
 
     expect(await screen.findByText('Dashboard screen')).toBeInTheDocument();
+    expect(screen.getByText('Note created')).toBeInTheDocument();
     expect(mockedNotes.createNote).toHaveBeenCalledWith({ title: 'Groceries', content: '<p>Milk</p>' });
   });
 
@@ -56,14 +57,40 @@ describe('NoteEditorPage', () => {
     expect(mockedNotes.updateNote).toHaveBeenCalledWith(5, { title: 'New title', content: '<p>Body</p>' });
   });
 
-  it('cancel goes back without saving', async () => {
+  it('cancel with no changes goes straight back', async () => {
     renderAt(<NoteEditorPage />, { route: '/notes/new', path: '/notes/new' });
 
-    await userEvent.type(screen.getByLabelText('Title'), 'Draft');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.getByText('Dashboard screen')).toBeInTheDocument();
+  });
+
+  it('asks before discarding unsaved changes', async () => {
+    renderAt(<NoteEditorPage />, { route: '/notes/new', path: '/notes/new' });
+
+    await userEvent.type(screen.getByLabelText('Title'), 'Draft');
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.getByLabelText('Title')).toHaveValue('Draft');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+
+    expect(screen.getByText('Dashboard screen')).toBeInTheDocument();
     expect(mockedNotes.createNote).not.toHaveBeenCalled();
+  });
+
+  it('saves with Ctrl+S', async () => {
+    mockedNotes.createNote.mockResolvedValue(makeNote());
+    renderAt(<NoteEditorPage />, { route: '/notes/new', path: '/notes/new' });
+
+    await userEvent.type(screen.getByLabelText('Title'), 'Shortcut');
+    await userEvent.keyboard('{Control>}s{/Control}');
+
+    expect(await screen.findByText('Dashboard screen')).toBeInTheDocument();
+    expect(mockedNotes.createNote).toHaveBeenCalledWith({ title: 'Shortcut', content: '' });
   });
 
   it('shows an error when the note cannot be found', async () => {

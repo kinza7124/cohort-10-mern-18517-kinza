@@ -1,4 +1,5 @@
-import { formatDate, htmlToText, isHtmlEmpty, sanitizeHtml } from '../utils/html';
+import { formatDate, formatRelative, htmlToText, isHtmlEmpty, sanitizeHtml, wordCount } from '../utils/html';
+import { initials } from '../utils/user';
 
 describe('html utils', () => {
   it('sanitizeHtml removes scripts and event handlers but keeps formatting', () => {
@@ -23,6 +24,25 @@ describe('html utils', () => {
   it('isHtmlEmpty treats an empty editor document as empty', () => {
     expect(isHtmlEmpty('<p></p>')).toBe(true);
     expect(isHtmlEmpty('<p>x</p>')).toBe(false);
+  });
+
+  it('formatRelative describes how long ago something happened', () => {
+    const now = new Date('2026-03-10T12:00:00Z');
+    expect(formatRelative('2026-03-10T11:59:50Z', now)).toBe('just now');
+    expect(formatRelative('2026-03-10T09:00:00Z', now)).toBe('3 hours ago');
+    expect(formatRelative('2026-03-09T12:00:00Z', now)).toBe('yesterday');
+    expect(formatRelative('nonsense', now)).toBe('');
+  });
+
+  it('wordCount counts words across blocks', () => {
+    expect(wordCount('<p>one two</p><ul><li>three</li></ul>')).toBe(3);
+    expect(wordCount('<p></p>')).toBe(0);
+  });
+
+  it('initials uses the first and last name', () => {
+    expect(initials('Kinza Ali Khan')).toBe('KK');
+    expect(initials('kinza')).toBe('K');
+    expect(initials(undefined)).toBe('?');
   });
 
   it('formatDate returns an empty string for invalid dates', () => {

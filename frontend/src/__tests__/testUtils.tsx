@@ -1,6 +1,7 @@
 import { render, type RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from '../context/ToastContext';
 import type { Note, User } from '../types';
 
 export const testUser: User = {
@@ -27,11 +28,13 @@ export function makeNote(overrides: Partial<Note> = {}): Note {
 export function renderAt(ui: ReactElement, { route = '/', path = '/' }: { route?: string; path?: string } = {}): RenderResult {
   return render(
     <MemoryRouter initialEntries={[route]}>
-      <Routes>
-        <Route path={path} element={ui} />
-        {path !== '/' && <Route path="/" element={<p>Dashboard screen</p>} />}
-        {path !== '/login' && <Route path="/login" element={<p>Login screen</p>} />}
-      </Routes>
+      <ToastProvider>
+        <Routes>
+          <Route path={path} element={ui} />
+          {path !== '/' && <Route path="/" element={<p>Dashboard screen</p>} />}
+          {path !== '/login' && <Route path="/login" element={<p>Login screen</p>} />}
+        </Routes>
+      </ToastProvider>
     </MemoryRouter>,
   );
 }
